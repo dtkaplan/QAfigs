@@ -1,0 +1,130 @@
+graphics:
+
+  canonical:
+    frame:
+      input_range: [-3, 3]
+      output_range: [-3, 3]
+    sampling:
+      num_points: 1001
+    curve:
+      colour: "#1F4E79"
+      linewidth: 0.9
+      lineend: round
+    highlight:
+      colour: "black"
+      alpha: 0.20
+      size: 3
+    guides:
+      colour: "grey65"
+      linewidth: 0.25
+      linetype: solid
+    discontinuity_guides:
+      colour: "#E57373"
+      linewidth: 0.25
+      linetype: dashed
+    floating_axes:
+      colour: "black"
+      linewidth: 0.40
+      tick_length: 0.02
+      arrow:
+        length_cm: 0.25
+        angle: 20
+        type: closed
+      labels:
+        input: "input"
+        output: "output"
+        size: 5
+    panel:
+      border: true
+      background: "white"
+      grid: false
+      show_ticks: false
+      show_tick_labels: false
+      expand: false
+
+
+core-functions:
+  flat:
+    id: FLAT
+    definition:
+      algebraic: $\operatorname{flat}(x) \equiv 1$
+      R: flat <- function(x) 1
+    highlight:
+      inputs: []
+      outputs: []
+
+  same:
+    id: SAME
+    definition:
+      algebraic: $\operatorname{same}(x) \equiv x$
+      R: same <- function(x) x
+    highlight:
+      inputs: [0, 1]
+      outputs: [0, 1]
+
+  osc:
+    id: OSC
+    definition:
+      algebraic: $\operatorname{osc}(x) \equiv \sin(2 \pi x)$
+      R: osc <- function(x) sin(2*pi*x)
+    highlight:
+      inputs: [0, 0.25, 0.5, 0.75, 1]
+      outputs: [0, 1, 0, -1, 0]
+
+  exp2:
+    id: EXP2
+    definition:
+      algebraic: $\operatorname{exp2}(x) \equiv 2^x$
+      R: exp2 <- function(x) 2^x
+    highlight:
+      inputs: [0, 1]
+      outputs: [1, 2]
+
+  log2:
+    id: LOG2
+    definition:
+      algebraic: $\operatorname{log2}(x) \equiv \log_2(x)$
+      R: log2
+    highlight:
+      inputs: [1, 2]
+      outputs: [0, 1]
+    discontinuities:
+      - type: vertical
+        input: 0
+        enabled: true
+
+
+  hill:
+    id: HILL
+    definition:
+      algebraic: $\operatorname{hill}(x) \equiv \frac{1}{\sqrt{2\pi}}\exp\!\left(-\frac{x^2}{2}\right)$
+      R: hill <- dnorm
+    highlight:
+      inputs: [0, 2, -2]
+      outputs:
+        - 0.3989422804014327
+        - 0.05399096651318806
+        - 0.05399096651318806
+
+  hillside:
+    id: HILLSIDE
+    definition:
+      algebraic: $\operatorname{hillside}(x) \equiv \int_{-\infty}^{x} hill(t)\,dt$
+      R: hillside <- pnorm
+    highlight:
+      inputs: [1]
+      outputs:
+        - 0.8413447460685429
+
+  recip:
+    id: RECIP
+    definition:
+      algebraic: $\operatorname{recip}(x) \equiv \frac{1}{x}$
+      R: recip <- function(x) 1/x
+    highlight:
+      inputs: [-1, 1]
+      outputs: [-1, 1]
+    discontinuities:
+      - type: vertical
+        input: 0
+        enabled: true

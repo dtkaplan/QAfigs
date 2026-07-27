@@ -1,0 +1,27 @@
+Package: QAfigs
+Type: Package
+Title: Canonical Figures for Quantitative Argument textbook
+Version: 0.1.0
+Authors@R: person("Daniel", "Kaplan", email = "dtkaplan@gmail.com", role = c("aut", "cre"))
+Description: Utilities for generating canonical graphs of the core modeling
+    functions used in a quantitative argument textbook (flat, same, osc,
+    exp2, log2, hill, hillside, recip). A single entry point,
+    canonical_plot(), draws a function on floating mathematical axes using
+    shared graphics styling (read from inst/overall.yml at load time) and
+    can return a ggplot2 object or render it to PNG or SVG. Interactive
+    JavaScript widget output is planned for a future release.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.2
+Imports:
+    ggplot2,
+    grid,
+    stats,
+    svglite,
+    yaml
+Suggests:
+    plotly,
+    htmlwidgets,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
