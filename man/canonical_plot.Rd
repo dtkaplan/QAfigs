@@ -53,8 +53,9 @@ A ggplot object (output = "ggplot"), or the path to the
 }
 \description{
 Samples `fun` across `input_range`, builds it using the shared
-graphics.canonical styling baked into `qa_style`, and returns it in
-the requested form. `canonical_plot()` holds essentially all of the
+graphics.canonical styling loaded from inst/overall.yml (see
+`qa_load_style()`), and returns it in the requested form.
+`canonical_plot()` holds essentially all of the
 graphics code; per-function wrappers such as `canonical_hill()` (see
 `R/canonical-wrappers.R`) are thin callers that just supply `fun`,
 `highlight`, and (where relevant) `discontinuities`.

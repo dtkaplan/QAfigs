@@ -8,14 +8,15 @@
 #' under `devtools::load_all()`.
 #'
 #' @return A list with `sampling`, `curve`, `highlight`, `guides`,
-#'   `discontinuity_guides`, `floating_axes`, and `panel` sub-lists.
+#'   `discontinuity_guides`, `floating_axes`, `scaled_axes`, and `panel`
+#'   sub-lists.
 #' @keywords internal
 qa_load_style <- function() {
   yaml_path <- system.file("overall.yml", package = "QAfigs")
   canonical <- yaml::read_yaml(yaml_path)$graphics$canonical
   canonical[c(
     "sampling", "curve", "highlight", "guides", "discontinuity_guides",
-    "floating_axes", "panel"
+    "floating_axes", "scaled_axes", "panel"
   )]
 }
 
@@ -78,7 +79,31 @@ canonical_plot <- function(fun,
   }
 
   style <- qa_load_style()
+  p <- qa_render_canonical(
+    fun, highlight, discontinuities, input_range, output_range, style
+  )
 
+  switch(output,
+    ggplot = p,
+    png    = qa_save_plot(p, id, "png", out_dir, width, height, dpi),
+    svg    = qa_save_plot(p, id, "svg", out_dir, width, height, dpi)
+  )
+}
+
+#' Build the canonical ggplot object shared by canonical_plot() and
+#' scaled_plot()
+#'
+#' Factored out of `canonical_plot()` so that `scaled_plot()` (see
+#' `R/scaled-plot.R`) can build the same floating-axes plot and then add
+#' real ggplot axes on top, without duplicating the sampling/tick-mark
+#' setup.
+#'
+#' @inheritParams canonical_plot
+#' @param style A style list as returned by `qa_load_style()`.
+#' @return A ggplot object.
+#' @keywords internal
+qa_render_canonical <- function(fun, highlight, discontinuities,
+                                input_range, output_range, style) {
   curve_df <- qa_sample_curve(
     fun, input_range, output_range, style$sampling$num_points
   )
@@ -86,15 +111,9 @@ canonical_plot <- function(fun,
     input_range, output_range, style$floating_axes$tick_length
   )
 
-  p <- qa_build_ggplot(
+  qa_build_ggplot(
     curve_df, highlight, tick_df, discontinuities,
     input_range, output_range, style
-  )
-
-  switch(output,
-    ggplot = p,
-    png    = qa_save_plot(p, id, "png", out_dir, width, height, dpi),
-    svg    = qa_save_plot(p, id, "svg", out_dir, width, height, dpi)
   )
 }
 

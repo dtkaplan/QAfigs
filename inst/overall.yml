@@ -7,9 +7,13 @@ graphics:
     sampling:
       num_points: 1001
     curve:
-      colour: "#1F4E79"
-      linewidth: 0.9
+      colour: "#1F4EC9"
+      linewidth: 1.2
       lineend: round
+      arrow:
+        length_cm: 0.2
+        angle: 20
+        type: closed
     highlight:
       colour: "black"
       alpha: 0.20
@@ -24,7 +28,7 @@ graphics:
       linetype: dashed
     floating_axes:
       colour: "black"
-      linewidth: 0.40
+      linewidth: 0.30
       tick_length: 0.02
       arrow:
         length_cm: 0.25
@@ -33,7 +37,11 @@ graphics:
       labels:
         input: "input"
         output: "output"
-        size: 5
+        size: 3
+    scaled_axes:
+      color: "blue"
+      size: 15
+      font: serif
     panel:
       border: true
       background: "white"
@@ -112,9 +120,9 @@ core-functions:
       algebraic: $\operatorname{hillside}(x) \equiv \int_{-\infty}^{x} hill(t)\,dt$
       R: hillside <- pnorm
     highlight:
-      inputs: [1]
+      inputs: [0]
       outputs:
-        - 0.8413447460685429
+        - 0.5
 
   recip:
     id: RECIP

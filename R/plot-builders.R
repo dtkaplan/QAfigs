@@ -57,6 +57,53 @@ qa_tick_df <- function(input_range, output_range, tick_length) {
   )
 }
 
+#' Locate where each drawn curve segment exits the plotting frame
+#'
+#' `qa_sample_curve()` blanks (sets to NA) any point outside the
+#' plotting window, so `geom_line()` already breaks the curve into
+#' separate visual segments at those points. Every endpoint of every
+#' such segment therefore sits at a frame boundary -- either the
+#' left/right edge of `input_range`, or wherever the curve was blanked
+#' because it crossed the top/bottom edge of `output_range` -- which is
+#' exactly where an exit arrowhead belongs.
+#'
+#' @param curve_df Sampled curve from qa_sample_curve(), columns `input`
+#'   and `output`, with out-of-window points already set to NA.
+#' @return A data.frame with columns `x`, `y`, `xend`, `yend`: two rows
+#'   per segment (one per end), each the last two samples of that end of
+#'   the segment, in order from interior to boundary -- so `geom_segment()`
+#'   with `arrow` places the arrowhead at (`xend`, `yend`), pointing in
+#'   the curve's direction of travel at that exit point.
+#' @keywords internal
+qa_curve_exit_segments <- function(curve_df) {
+  runs <- rle(!is.na(curve_df$output))
+  run_ends <- cumsum(runs$lengths)
+  run_starts <- run_ends - runs$lengths + 1
+
+  segments <- Map(
+    function(s, e) s:e, run_starts[runs$values], run_ends[runs$values]
+  )
+  segments <- Filter(function(idx) length(idx) >= 2, segments)
+
+  rows <- lapply(segments, function(idx) {
+    head_idx <- idx[2:1]
+    tail_idx <- utils::tail(idx, 2)
+    data.frame(
+      x    = curve_df$input[c(head_idx[1], tail_idx[1])],
+      y    = curve_df$output[c(head_idx[1], tail_idx[1])],
+      xend = curve_df$input[c(head_idx[2], tail_idx[2])],
+      yend = curve_df$output[c(head_idx[2], tail_idx[2])]
+    )
+  })
+
+  if (length(rows) == 0) {
+    return(data.frame(
+      x = numeric(0), y = numeric(0), xend = numeric(0), yend = numeric(0)
+    ))
+  }
+  do.call(rbind, rows)
+}
+
 #' Build the canonical ggplot for a core function
 #'
 #' @param curve_df Sampled curve from qa_sample_curve(), columns `input`
@@ -108,6 +155,21 @@ qa_build_ggplot <- function(curve_df, highlight_df, tick_df, discontinuities,
     colour = curve$colour, linewidth = curve$linewidth,
     lineend = curve$lineend, na.rm = TRUE
   )
+
+  # --- 2b. arrowheads where each curve segment exits the plotting frame ---
+  exit_df <- qa_curve_exit_segments(curve_df)
+  if (nrow(exit_df) > 0) {
+    curve_arrow <- grid::arrow(
+      length = grid::unit(curve$arrow$length_cm, "cm"),
+      angle = curve$arrow$angle, type = curve$arrow$type, ends = "last"
+    )
+    p <- p + ggplot2::annotate(
+      "segment",
+      x = exit_df$x, y = exit_df$y, xend = exit_df$xend, yend = exit_df$yend,
+      colour = curve$colour, linewidth = curve$linewidth,
+      lineend = curve$lineend, arrow = curve_arrow
+    )
+  }
 
   # --- 3. highlighted points, on top of the curve ---
   if (nrow(highlight_df) > 0) {

@@ -27,8 +27,9 @@ with a discontinuity guide line.}
 
 \item{input_range, output_range}{Numeric vectors of length 2.}
 
-\item{style}{The qa_style constant (curve/highlight/guides/
-discontinuity_guides/floating_axes/panel sub-lists).}
+\item{style}{A style list as returned by `qa_load_style()`
+(curve/highlight/guides/discontinuity_guides/floating_axes/panel
+sub-lists).}
 }
 \value{
 A ggplot object.
