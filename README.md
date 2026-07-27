@@ -1,5 +1,7 @@
 # QAfigs
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
+
 Canonical figures for a quantitative argument textbook.
 
 ## How it fits together
@@ -14,17 +16,19 @@ of points to highlight, and (optionally) a vector of input-axis
 discontinuities -- it holds essentially all of the graphics code. Shared
 graphics styling (curve colour, guide-line style, tick length, arrowhead
 size, panel appearance, ...) is documented in `inst/overall.yml`'s
-`graphics.canonical` block, but is transcribed by hand into the `qa_style`
-constant at the top of `R/canonical_plot.R` rather than parsed from YAML
-at run time. `inst/overall.yml`'s `core-functions` section still doubles
-as the reference definitions for the eight wrapper functions below.
+`graphics.canonical` block, and is loaded from there at run time by
+`qa_load_style()` in `R/canonical_plot.R` -- editing `overall.yml` and
+reinstalling (or reloading) the package is all it takes to change the
+styling. `inst/overall.yml`'s `core-functions` section still doubles as
+the reference definitions for the eight wrapper functions below.
 
 The full behavioural spec lives in `inst/AI-contexts/canonical-plot.md`.
 
 ## The pieces
 
 - **`R/data-generation.R`** -- `qa_sample_curve()` samples `fun` across
-  `input_range` at `qa_style$sampling$num_points` resolution, then sets
+  `input_range` at `sampling.num_points` resolution (from `overall.yml`),
+  then sets
   any non-finite or out-of-`output_range` value to `NA`. That's what
   produces the clean break in the curve at an asymptote (e.g. `recip`,
   `log2` near x = 0) -- no separate gap logic needed.
@@ -40,8 +44,8 @@ The full behavioural spec lives in `inst/AI-contexts/canonical-plot.md`.
     range, with arrowheads at both ends), tick marks, and axis end
     labels. Panel/grid/tick-label suppression comes from
     `ggplot2::theme_void()`, with a border/background added back on top.
-- **`R/canonical_plot.R`** -- the public entry point and the `qa_style`
-  constant:
+- **`R/canonical_plot.R`** -- the public entry point and `qa_load_style()`,
+  which reads the shared styling from `inst/overall.yml`:
   - `canonical_plot(fun, output = "ggplot")` -- returns the ggplot object.
   - `canonical_plot(fun, output = "png"/"svg", out_dir = ...)` -- renders
     via `ggplot2::ggsave()`; `width`/`height`/`dpi` default to a square
@@ -79,13 +83,10 @@ canonical_plot(dnorm, highlight = data.frame(input = 0, output = dnorm(0)))
 2. **New output format**: add a case to the `switch()` in
    `canonical_plot()`.
 3. **Changed shared styling**: edit `inst/overall.yml`'s
-   `graphics.canonical` block *and* the `qa_style` constant in
-   `R/canonical_plot.R` by hand -- the two are meant to stay in sync but
-   are not read from one another at run time.
+   `graphics.canonical` block and reinstall (or reload) the package --
+   `qa_load_style()` picks it up automatically, no code changes needed.
 
 ## Not yet built
 
 - Interactive JS widget output (`output = "javascript"`).
 - Rendering `definition.algebraic` (the LaTeX) anywhere.
-- Automated generation of `qa_style` from `overall.yml` (currently a
-  manual transcription step).
