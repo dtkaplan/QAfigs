@@ -1,0 +1,71 @@
+---
+title: "Core Modeling Functions"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Core Modeling Functions}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(QAfigs)
+osc <- function(t) sin(2*pi*t)
+hill <- dnorm
+hillside <- pnorm
+recip <- function(x) 1/x
+same <- function(x) x
+flat <- function(x) 1
+exp2 <- function(x) 2.0^x
+# log2 exists in base R
+```
+
+The *Quantitative Argumentation* book introduces a set of eight mathematical functions of one variable which constitute much of the fundamental modeling vocabulary. 
+
+1. flat()
+2. same()
+3. hillside()
+4. hill()
+5. osc()
+6. exp2()
+7. log2()
+8. recip()
+
+## Canonical graphics
+
+There is a canonical ("official") plot display for each of the core modeling functions. This is provided by the `canonical_plot()` function. For convenience, there is also a wrapper function, for instance, `canonical_osc()`.
+
+The canonical plot includes annotations, including coordinate axes in traditional mathematical form, highlights of special input/output pairs, and so on. You can specify the `input_range` and `output_range` as arguments, but I suggest you only customize the `output_range()`, leaving the input at its default range of [-3, 3].
+
+To illustrate:
+
+```{r}
+canonical_osc(output_range = c(-1.5, 1.5))
+canonical_hill(output_range = c(-0.25, 0.75))
+```
+
+## Scaled graphs
+
+The inputs to the core modeling functions are pure numbers. In typical use, however, we want to use the core modeling function to model the relationship between quantities. The `scaled_plot()` commands adds some "real world" axes to the canonical plot. The real-world axes are denominated as quantities, typically with a name and units.
+
+To drive home the relationship between the core modeling function and the real world quantities, the mathematical coordinate axes for the core function are drawn, but the overall plot scale reflects the real-world quantities whose relationship is being modeled.
+
+```{r}
+scaled_plot(fun = osc, output_range = c(-1.5, 1.5), input_range = c(-0.5, 6),
+            a = 24, x0 = 0.15, 
+            A = 1.7, B = 0.65,
+            x_label="Time (hrs)", y_label = "Tide level (ft)")
+```
+
+## Style parameters
+
+The package file `inst/overall.yml` gives default values for all style components, e.g. the color of the function, whether to draw a bounding box around the frame, and so on. 
+
+You can override individual elements by using the `...` optional arguments. Each argument should be have a name, corresponding to one of the high-level style groupings: `sampling`, `curve`, `highlight`, `guides`, `discontinuity_guides`, `floating_axes`, `scaled_axes`, and `panel`. Then, in the value for that argument, give a named vector with the name and new value for the style. For instance, `panel = c(frame = FALSE)` as an optional argument will turn off drawing the frame around the plot.
+

@@ -24,5 +24,8 @@ Imports:
 Suggests:
     plotly,
     htmlwidgets,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    quarto,
+    rmarkdown
+VignetteBuilder: quarto
 Config/testthat/edition: 3

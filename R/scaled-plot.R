@@ -139,7 +139,7 @@ scaled_plot <- function(fun,
     )
   }
 
-  style <- qa_load_style()
+  style <- qa_load_style(...)
   p <- qa_render_canonical(
     fun, highlight, discontinuities, input_range, output_range, style
   )

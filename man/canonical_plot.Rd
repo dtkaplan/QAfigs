@@ -45,7 +45,7 @@ is "png" or "svg". Defaults to tempdir().}
 \item{width, height, dpi}{Passed to ggplot2::ggsave() for "png"/"svg"
 output.}
 
-\item{...}{Reserved for future output-specific options.}
+\item{...}{aspects of the default style to override.}
 }
 \value{
 A ggplot object (output = "ggplot"), or the path to the
@@ -62,6 +62,7 @@ graphics code; per-function wrappers such as `canonical_hill()` (see
 }
 \examples{
 \dontrun{
-canonical_plot(dnorm, highlight = data.frame(input = 0, output = dnorm(0)))
+canonical_plot(dnorm, highlight = data.frame(input = 0, output = dnorm(0)), 
+               panel = c(border = FALSE)) # don't draw the box border
 }
 }

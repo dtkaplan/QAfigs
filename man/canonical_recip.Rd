@@ -19,7 +19,7 @@ plotting window on the input (x) and output (y) axes.}
 "javascript". "javascript" is reserved for a planned interactive
 widget output and currently errors with an explanatory message.}
 
-\item{...}{Reserved for future output-specific options.}
+\item{...}{aspects of the default style to override.}
 }
 \description{
 Canonical plot of recip(x) = 1/x

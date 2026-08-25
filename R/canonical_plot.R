@@ -11,9 +11,18 @@
 #'   `discontinuity_guides`, `floating_axes`, `scaled_axes`, and `panel`
 #'   sub-lists.
 #' @keywords internal
-qa_load_style <- function() {
+qa_load_style <- function(...) {
+  dots <- list(...)
   yaml_path <- system.file("overall.yml", package = "QAfigs")
   canonical <- yaml::read_yaml(yaml_path)$graphics$canonical
+  for (k in 1:length(dots)) {
+    topname <- names(dots)[k]
+    if (!topname %in% names(canonical)) {
+      stop("Invalid name of top-level style component")
+    }
+    # fill in any mentioned in the ...
+    canonical[[topname]][names(dots[[k]])] <- dots[[k]] 
+  }
   canonical[c(
     "sampling", "curve", "highlight", "guides", "discontinuity_guides",
     "floating_axes", "scaled_axes", "panel"
@@ -47,7 +56,7 @@ qa_load_style <- function() {
 #'   is "png" or "svg". Defaults to tempdir().
 #' @param width,height,dpi Passed to ggplot2::ggsave() for "png"/"svg"
 #'   output.
-#' @param ... Reserved for future output-specific options.
+#' @param ... aspects of the default style to override.
 #'
 #' @return A ggplot object (output = "ggplot"), or the path to the
 #'   rendered file (output = "png" or "svg").
@@ -55,7 +64,8 @@ qa_load_style <- function() {
 #'
 #' @examples
 #' \dontrun{
-#' canonical_plot(dnorm, highlight = data.frame(input = 0, output = dnorm(0)))
+#' canonical_plot(dnorm, highlight = data.frame(input = 0, output = dnorm(0)), 
+#'                panel = c(border = FALSE)) # don't draw the box border
 #' }
 canonical_plot <- function(fun,
                            highlight = data.frame(
@@ -78,7 +88,7 @@ canonical_plot <- function(fun,
     )
   }
 
-  style <- qa_load_style()
+  style <- qa_load_style(...)
   p <- qa_render_canonical(
     fun, highlight, discontinuities, input_range, output_range, style
   )

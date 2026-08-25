@@ -4,7 +4,7 @@
 \alias{qa_load_style}
 \title{Load the shared graphics style from inst/overall.yml}
 \usage{
-qa_load_style()
+qa_load_style(...)
 }
 \value{
 A list with `sampling`, `curve`, `highlight`, `guides`,
