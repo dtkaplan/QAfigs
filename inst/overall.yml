@@ -30,6 +30,7 @@ graphics:
       colour: "black"
       linewidth: 0.30
       tick_length: 0.02
+      grid: false
       arrow:
         length_cm: 0.25
         angle: 20

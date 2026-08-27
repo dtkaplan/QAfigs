@@ -15,7 +15,7 @@ qa_load_style <- function(...) {
   dots <- list(...)
   yaml_path <- system.file("overall.yml", package = "QAfigs")
   canonical <- yaml::read_yaml(yaml_path)$graphics$canonical
-  for (k in 1:length(dots)) {
+  for (k in seq_along(dots)) {
     topname <- names(dots)[k]
     if (!topname %in% names(canonical)) {
       stop("Invalid name of top-level style component")
@@ -120,9 +120,12 @@ qa_render_canonical <- function(fun, highlight, discontinuities,
   tick_df <- qa_tick_df(
     input_range, output_range, style$floating_axes$tick_length
   )
+  grid_df <- qa_grid_df(
+    input_range, output_range
+  )
 
   qa_build_ggplot(
-    curve_df, highlight, tick_df, discontinuities,
+    curve_df, highlight, tick_df, grid_df, discontinuities,
     input_range, output_range, style
   )
 }

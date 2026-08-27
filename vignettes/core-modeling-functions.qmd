@@ -67,5 +67,6 @@ scaled_plot(fun = osc, output_range = c(-1.5, 1.5), input_range = c(-0.5, 6),
 
 The package file `inst/overall.yml` gives default values for all style components, e.g. the color of the function, whether to draw a bounding box around the frame, and so on. 
 
-You can override individual elements by using the `...` optional arguments. Each argument should be have a name, corresponding to one of the high-level style groupings: `sampling`, `curve`, `highlight`, `guides`, `discontinuity_guides`, `floating_axes`, `scaled_axes`, and `panel`. Then, in the value for that argument, give a named vector with the name and new value for the style. For instance, `panel = c(frame = FALSE)` as an optional argument will turn off drawing the frame around the plot.
+You can override individual elements by using the `...` optional arguments. Each argument should be have a name, corresponding to one of the high-level style groupings: `sampling`, `curve`, `highlight`, `guides`, `discontinuity_guides`, `floating_axes`, `scaled_axes`, and `panel`. Then, in the value for that argument, give a named vector with the name and new value for the style. For instance, `panel = c(border = FALSE)` as an optional argument will turn off drawing the frame around the plot.
 
+Mention the "grid = TRUE" option, part of the floating axes.

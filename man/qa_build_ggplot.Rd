@@ -8,6 +8,7 @@ qa_build_ggplot(
   curve_df,
   highlight_df,
   tick_df,
+  grid_df,
   discontinuities,
   input_range,
   output_range,

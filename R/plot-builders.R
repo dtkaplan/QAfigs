@@ -57,6 +57,28 @@ qa_tick_df <- function(input_range, output_range, tick_length) {
   )
 }
 
+#' @keywords internal
+qa_grid_df <- function(input_range, output_range) {
+  # same as for tick-marks
+  x_ticks <- setdiff(seq(ceiling(input_range[1]), floor(input_range[2])), 0)
+  y_ticks <- setdiff(seq(ceiling(output_range[1]), floor(output_range[2])), 0)
+  
+  grid <- rbind(
+    data.frame(
+      xstart = x_ticks,
+      xend = x_ticks,
+      ystart = output_range[1],
+      yend = output_range[2]
+    ),
+    data.frame(
+      ystart = y_ticks,
+      yend = y_ticks,
+      xstart = input_range[1],
+      xend = input_range[2]
+    )
+  )
+}
+
 #' Locate where each drawn curve segment exits the plotting frame
 #'
 #' `qa_sample_curve()` blanks (sets to NA) any point outside the
@@ -118,7 +140,7 @@ qa_curve_exit_segments <- function(curve_df) {
 #'   sub-lists).
 #' @return A ggplot object.
 #' @keywords internal
-qa_build_ggplot <- function(curve_df, highlight_df, tick_df, discontinuities,
+qa_build_ggplot <- function(curve_df, highlight_df, tick_df, grid_df, discontinuities,
                             input_range, output_range, style) {
   curve <- style$curve
   hl    <- style$highlight
@@ -171,6 +193,19 @@ qa_build_ggplot <- function(curve_df, highlight_df, tick_df, discontinuities,
     )
   }
 
+  # The grid, if any
+  if (style$floating_axes$grid) {
+    p <- p + ggplot2::annotate(
+      "segment",
+      x = grid_df$xstart,
+      xend = grid_df$xend,
+      y = grid_df$ystart,
+      yend = grid_df$yend,
+      colour = fa$colour, linewidth = fa$linewidth,
+      alpha = 0.3
+    )
+  }
+  
   # --- 3. highlighted points, on top of the curve ---
   if (nrow(highlight_df) > 0) {
     p <- p + ggplot2::geom_point(
